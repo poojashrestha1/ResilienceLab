@@ -5,8 +5,8 @@
 - Host OS: macOS
 - Processor: Apple Silicon
 - RAM: 16 GB
-- Docker version:
-- Container image architecture:
+- Docker version: 28.0.1
+- Container image architecture: linux/arm64
 
 ## Experiment 1 — Process Isolation
 
