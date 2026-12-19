@@ -6,6 +6,11 @@ COPY requirements.txt .
 
 RUN pip install -r requirements.txt
 
+RUN groupadd --system appgroup && \
+    useradd --system --gid appgroup appuser
+
+USER appuser
+
 COPY main.py .
 
 EXPOSE 8000

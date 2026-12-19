@@ -4,6 +4,9 @@ import asyncio
 import platform
 
 from fastapi import FastAPI, Query
+import httpx
+
+from fastapi import HTTPException
 
 app = FastAPI(title="ResilienceLab API")
 
@@ -42,3 +45,57 @@ async def latency(
         "status": "completed",
         "delay_seconds": seconds
     }
+
+WORKER_URL = os.getenv(
+    "WORKER_URL",
+    "http://worker:8001"
+)
+
+
+@app.get("/worker-health")
+async def worker_health():
+    try:
+        async with httpx.AsyncClient(
+            timeout=5.0
+        ) as client:
+            response = await client.get(
+                f"{WORKER_URL}/health"
+            )
+
+            response.raise_for_status()
+            return response.json()
+
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Worker unavailable"
+        )
+
+
+@app.get("/process")
+async def process(
+    seconds: float = Query(default=1, ge=0, le=10)
+):
+    try:
+        async with httpx.AsyncClient(
+            timeout=5.0
+        ) as client:
+            response = await client.get(
+                f"{WORKER_URL}/process",
+                params={"seconds": seconds}
+            )
+
+            response.raise_for_status()
+            return response.json()
+
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=504,
+            detail="Worker request timed out"
+        )
+
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Worker unavailable"
+        )
