@@ -20,6 +20,3 @@ ResilienceLab is developed incrementally, starting with local containerization a
 
 Phase 1: Containerization Fundamentals
 
-## Experiments
-
-- Day 1: Container isolation, lifecycle, image architecture, and resource management.
