@@ -99,3 +99,44 @@ async def process(
             status_code=503,
             detail="Worker unavailable"
         )
+
+@app.get("/records")
+async def records():
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            response = await client.get(
+                f"{WORKER_URL}/records"
+            )
+
+            response.raise_for_status()
+            return response.json()
+
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=504,
+            detail="Worker request timed out"
+        )
+
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Records unavailable"
+        )
+
+
+@app.get("/worker-ready")
+async def worker_ready():
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            response = await client.get(
+                f"{WORKER_URL}/ready"
+            )
+
+            response.raise_for_status()
+            return response.json()
+
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=503,
+            detail="Worker not ready"
+        )
