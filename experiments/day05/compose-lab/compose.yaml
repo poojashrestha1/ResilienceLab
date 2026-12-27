@@ -1,0 +1,11 @@
+name: compose-lab
+
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8091:80"
+
+  client:
+    image: alpine
+    command: ["sleep", "  3600"]

@@ -1,0 +1,71 @@
+name: resiliencelab
+
+services:
+  api:
+    build: ./services/api #Build context	./services/api
+    image: resiliencelab-api:v5 #Image	resiliencelab-api:v5
+    ports: #Published port	127.0.0.1:8080:8000
+      - "${HOST_IP}:${API_PORT}:8000"
+    env_file:
+      - ./services/api/.env
+    environment: #Environment	APP_ENV=production
+      APP_ENV: production
+    networks: #Network	app-network
+      - app-network
+    mem_limit: 256MB #Memory limit	256 MB
+    cpus: 0.5 #CPU limit	0.5
+    restart: unless-stopped #Restart policy	unless-stopped
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    depends_on: #Startup dependency	Healthy worker
+      worker:
+        condition: service_healthy
+  worker:
+    build: ./services/worker
+    image: resiliencelab-worker:v3
+    networks:
+      - app-network
+      - data-network
+    env_file: .env
+    mem_limit: 256MB
+    cpus: 0.5
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/ready', timeout=2)" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    depends_on: #Startup dependency	Healthy db
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    networks:
+      - data-network
+    env_file: .env
+    volumes:
+      - app-volume:/var/lib/postgresql/data
+      - ./infrastructure/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+networks:
+  app-network:
+    name: resiliencelab-net
+    external: true
+  data-network:
+
+volumes:
+  app-volume:
+    name: resiliencelab-db-data
+    external: true
