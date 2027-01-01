@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: pod-conflict
+
+spec:
+  containers:
+    - name: first-container
+      image: nginx:alpine
+      ports:
+        - containerPort: 80
+
+    - name: second-container
+      image: nginx:alpine
+      ports:
+        - containerPort: 80

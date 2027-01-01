@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: resiliencelab-api
+  labels:
+    app: resiliencelab-api
+
+spec:
+  restartPolicy: Always
+
+  containers:
+    - name: api
+      image: resiliencelab-api:v5
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 8000
+      env:
+        - name: APP_ENV
+          value: development

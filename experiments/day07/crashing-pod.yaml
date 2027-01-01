@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: day7-crash
+
+spec:
+  restartPolicy: Always
+
+  containers:
+    - name: application
+      image: busybox:1.36
+      command:
+        - sh
+        - -c
+        - |
+          echo "Application starting"
+          sleep 2
+          echo "Fatal configuration error"
+          exit 1

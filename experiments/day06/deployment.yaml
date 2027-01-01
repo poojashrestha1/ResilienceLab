@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: day6-web
 spec:
-  replicas: 2
+  replicas: 0
   selector:
     matchLabels:
       app: day6-web
